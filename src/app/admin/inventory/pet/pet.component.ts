@@ -16,15 +16,26 @@ interface Pet {
   styleUrl: './pet.component.scss'
 })
 export class PetComponent {
-  pets: Pet[] = Array.from({ length: 16 }, (_, index) => ({
-    id: index + 1,
+  pets: Pet[] = [
+  {
+    id: 1,
     name: 'Buddy',
     breed: 'Mixed breed',
     age: 2,
     gender: 'Male',
-    image: 'https://images.unsplash.com/photo-1552053831-71594a27632d?w=100',
+    image: 'https://hips.hearstapps.com/clv.h-cdn.co/assets/16/18/gettyimages-586890581.jpg?crop=0.668xw:1.00xh;0.219xw,0',
     status: 'Available'
-  }));
+  },
+  {
+    id: 2,
+    name: 'Luna',
+    breed: 'Siamese',
+    age: 3,
+    gender: 'Female',
+    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQi-69EeWUlT0PzxoFYkpaQiNieJOXpFyfgEQxJVcnuv8s_bnRutMAWCnWF&s=10',
+    status: 'Available'
+  }
+];
 
   cols = [
     { field: 'id', header: 'ID' },
