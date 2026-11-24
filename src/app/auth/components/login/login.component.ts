@@ -3,6 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AuthService, LoginCredentials } from '../../services/auth.service';
 import { Router } from '@angular/router';
 import { LayoutService } from '../../../admin/layout/service/app.layout.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -13,6 +14,7 @@ export class LoginComponent {
   public layoutService = inject(LayoutService);
   private readonly authService = inject(AuthService);
   private router = inject(Router);
+  errorMessage = '';
 
   readonly loginForm = new FormGroup({
     email: new FormControl('', {
@@ -26,6 +28,7 @@ export class LoginComponent {
   });
 
   login(): void {
+    this.errorMessage = '';
     if (this.loginForm.invalid) {
       return;
     }
@@ -38,8 +41,10 @@ export class LoginComponent {
           this.router.navigate(['/admin']);
         }
       },
-      error: (error) => {
-        console.error(error);
+      error: (error: HttpErrorResponse) => {
+        this.errorMessage = error.status === 401
+          ? 'Invalid email or password.'
+          : 'Unable to sign in. Please try again.';
       }
     });
   }

@@ -31,7 +31,7 @@ describe('AuthService', () => {
 
   it('should send a login POST request', () => {
     const mockCredentials = { email: 'admin@mail.com', password: 'password123' };
-    const mockResponse = { token: 'mock-jwt-token' };
+    const mockResponse = { access_token: 'mock-jwt-token' };
 
     service.login(mockCredentials).subscribe((response) => {
       expect(response).toEqual(mockResponse);

@@ -1,6 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { of } from 'rxjs';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { of, throwError } from 'rxjs';
+import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { PrimengModule } from '../../../primeng/primeng.module';
 
 import { LoginComponent } from './login.component';
 import { AuthService } from '../../services/auth.service';
@@ -8,16 +12,19 @@ import { AuthService } from '../../services/auth.service';
 describe('LoginComponent', () => {
   let component: LoginComponent;
   let fixture: ComponentFixture<LoginComponent>;
+  let routerSpy: jasmine.SpyObj<Router>;
   let authServiceSpy: jasmine.SpyObj<AuthService>;
 
   beforeEach(async () => {
-    authServiceSpy = jasmine.createSpyObj('AuthService', ['login']);
+    authServiceSpy = jasmine.createSpyObj('AuthService', ['login', 'setToken']);
+    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
 
     await TestBed.configureTestingModule({
       declarations: [LoginComponent],
-      imports: [ReactiveFormsModule],
+      imports: [ReactiveFormsModule, PrimengModule, NoopAnimationsModule],
       providers: [
-        { provide: AuthService, useValue: authServiceSpy }
+        { provide: AuthService, useValue: authServiceSpy },
+        { provide: Router, useValue: routerSpy }
       ]
     }).compileComponents();
 
@@ -44,7 +51,7 @@ describe('LoginComponent', () => {
   });
 
   it('should call authService.login when form is valid', () => {
-    authServiceSpy.login.and.returnValue(of({ token: 'mock-token' }));
+    authServiceSpy.login.and.returnValue(of({ access_token: 'mock-token' }));
 
     component.loginForm.controls.email.setValue('admin@mail.com');
     component.loginForm.controls.password.setValue('secret123');
@@ -56,4 +63,23 @@ describe('LoginComponent', () => {
       password: 'secret123'
     });
   });
+  it('stores the returned access token and opens the admin area', () => {
+    authServiceSpy.login.and.returnValue(of({ access_token: 'mock-token' }));
+    component.loginForm.setValue({ email: 'admin@mail.com', password: 'secret123' });
+    component.login();
+    expect(authServiceSpy.setToken).toHaveBeenCalledWith('mock-token');
+    expect(routerSpy.navigate).toHaveBeenCalledWith(['/admin']);
+  });
+
+  it('shows an error when credentials are rejected', () => {
+    authServiceSpy.login.and.returnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
+    component.loginForm.setValue({ email: 'admin@mail.com', password: 'secret123' });
+    component.login();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent)
+      .toContain('Invalid email or password.');
+    expect(authServiceSpy.setToken).not.toHaveBeenCalled();
+    expect(routerSpy.navigate).not.toHaveBeenCalled();
+  });
+
 });

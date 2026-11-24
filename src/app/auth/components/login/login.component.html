@@ -10,6 +10,7 @@
                 </div>
 
                 <form [formGroup]="loginForm" (ngSubmit)="login()">
+                    <p *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
                     <label for="email1" class="block text-900 text-xl font-medium mb-2">Email</label>
                     <input id="email1" type="email" formControlName="email" placeholder="Email address" pInputText class="w-full md:w-30rem mb-5" style="padding:1rem">
 
