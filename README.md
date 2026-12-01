@@ -43,3 +43,11 @@ Start the API on port 3000, run `npm start`, sign in at `/auth/login`, then open
 `/admin/pets`. Run `npm run build` and `npm test -- --watch=false
 --browsers=ChromeHeadless` to check the frontend. Set `CHROME_BIN` to your Chrome
 executable if it is unavailable on PATH.
+
+## Account access
+
+Use `/auth/login` to sign in or open the account registration and password
+recovery forms. Remember me keeps the session across browser restarts until
+the API token expires. Sign out from the admin toolbar to revoke the session.
+For the local reset inbox and token lifetime configuration, see the
+Authentication section of the Pet Shop backend README.
